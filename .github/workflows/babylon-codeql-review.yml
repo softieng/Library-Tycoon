@@ -1,0 +1,33 @@
+name: CodeQL review (Babylon V3.0)
+on:
+  push:
+    branches: [review/codeql-babylon-v30]
+    paths: ['v30/**', '.github/workflows/babylon-codeql-config.yml', '.github/workflows/babylon-codeql-review.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  analyze:
+    if: github.ref == 'refs/heads/review/codeql-babylon-v30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify Babylon application sources
+        run: |
+          test -f v30/package-lock.json
+          test -n "$(find v30/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \) -print -quit)"
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config: |
+            paths:
+              - v30/src
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: /language:javascript-typescript/scope:babylon-v30
